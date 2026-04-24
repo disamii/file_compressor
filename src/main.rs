@@ -1,7 +1,18 @@
+use std::fs::File;
 use std::io;
 fn main() {
-    let mut  my_name=String::new();
-    io::stdin().read_line(&mut my_name).expect("failed to read");
-    let input = my_name.trim(); 
-    println!("this the input you have submitted: {}", input);
+    let mut path = String::new();
+    println!("enter the path file you want to compress");
+    io::stdin().read_line(&mut path).expect("path is must");
+    let path = path.trim();
+
+    if let Ok(file) = File::open(path) {
+        if let Ok(metadata) = file.metadata() {
+            print!("size before compressing {}", metadata.len())
+        } else {
+            print!("failed to find size ")
+        }
+    } else {
+        print!("failed to read file")
+    }
 }
