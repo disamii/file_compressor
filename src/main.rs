@@ -1,12 +1,15 @@
+extern crate flate2;
+use flate2::write::GzEncoder;
+use flate2::Compression;
 use std::fs::File;
 use std::io;
 use std::io::copy;
-use std::io::{BufReader, BufWriter};
+use std::io::BufReader;
 
 fn main() {
     let mut path = String::new();
     let output = File::create("comppressed.txt").expect("error to create file");
-    let mut writer = BufWriter::new(output);
+    let mut encoder = GzEncoder::new(output, Compression::default());
 
     println!("enter the path file you want to compress");
     io::stdin().read_line(&mut path).expect("path is must");
@@ -19,15 +22,14 @@ fn main() {
             println!("failed to find size ")
         }
         let mut reader = BufReader::new(file);
-        copy(&mut reader, &mut writer);
-        if let Ok(metadata) = writer.get_ref().metadata() {
-            println!("size of new copied file {}", metadata.len())
+        copy(&mut reader, &mut encoder).unwrap();
+        let output = encoder.finish().unwrap();
+                if let Ok(metadata) = output.metadata() {
+            println!("size after  compressing {}", metadata.len())
         } else {
-            println!("failed to find size of copied  ")
+            println!("failed to find size ")
         }
-
-
     } else {
-        println !("failed to read file")
+        println!("failed to read file")
     }
 }
